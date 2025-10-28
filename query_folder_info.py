@@ -167,10 +167,10 @@ class FolderInfoQuery:
             
             print(f"\n📁 子文件夹 ({len(folders)}个):")
             if folders:
-                for i, folder in enumerate(folders[:10]):  # 显示前10个
+                for i, folder in enumerate(folders[:100]):  # 显示前10个
                     print(f"   {i+1}. {folder['name']} (权限: {folder['permissions']})")
-                if len(folders) > 10:
-                    print(f"   ... 还有 {len(folders) - 10} 个子文件夹")
+                if len(folders) > 100:
+                    print(f"   ... 还有 {len(folders) - 100} 个子文件夹")
             else:
                 print("   无子文件夹")
             
