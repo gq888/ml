@@ -20,34 +20,43 @@ class FolderInfoQuery:
         try:
             self.ftp.connect(self.host, self.port, timeout=30)
             self.ftp.login()
+            # 设置编码为latin-1，保留原始字节不被错误解码
+            self.ftp.encoding = 'latin-1'
             print(f"✅ 成功连接到FTP服务器: {self.host}:{self.port}")
+            print(f"📝 FTP编码设置: {self.ftp.encoding}")
             return True
         except Exception as e:
             print(f"❌ FTP连接失败: {e}")
             return False
     
+    def convert_path_to_ftp_encoding(self, path):
+        """将UTF-8路径转换为FTP服务器使用的GBK编码路径"""
+        try:
+            # 如果路径只包含ASCII字符，直接返回
+            if path.isascii():
+                return path
+            # 将UTF-8字符串转换为GBK字节，再用latin-1解码
+            gbk_bytes = path.encode('gbk')
+            ftp_path = gbk_bytes.decode('latin-1')
+            return ftp_path
+        except Exception as e:
+            print(f"⚠️  路径编码转换失败: {e}，使用原路径")
+            return path
+    
     def get_raw_directory_listing(self, path):
-        """获取原始目录列表数据（二进制模式）"""
+        """获取原始目录列表数据（使用retrlines方法）"""
         try:
             print(f"📂 正在获取目录列表: {path}")
             
-            # 使用二进制模式获取目录列表
-            self.ftp.sendcmd('TYPE I')  # 设置为二进制模式
+            # 使用retrlines获取目录列表（这会尝试用latin-1编码）
+            lines = []
+            self.ftp.retrlines(f'LIST {path}', lines.append)
             
-            # 使用 transfercmd 获取目录列表
-            conn = self.ftp.transfercmd(f'LIST {path}')
-            raw_data = b''
+            # 将列表转换为字节数据，保留原始编码
+            # retrlines返回的是latin-1解码后的字符串，我们需要恢复原始字节
+            raw_data = '\r\n'.join(lines).encode('latin-1')
             
-            while True:
-                data = conn.recv(8192)
-                if not data:
-                    break
-                raw_data += data
-            
-            conn.close()
-            self.ftp.voidresp()  # 读取响应
-            
-            print(f"📊 原始数据长度: {len(raw_data)} 字节")
+            print(f"📊 原始数据长度: {len(raw_data)} 字节，共 {len(lines)} 行")
             return raw_data
             
         except Exception as e:
@@ -96,9 +105,14 @@ class FolderInfoQuery:
             print(f"🔍 查询路径: {folder_path}")
             print(f"{'='*60}")
             
+            # 转换路径编码
+            ftp_path = self.convert_path_to_ftp_encoding(folder_path)
+            if ftp_path != folder_path:
+                print(f"📝 转换后的FTP路径: {repr(ftp_path)}")
+            
             # 1. 首先尝试访问该路径
             try:
-                self.ftp.cwd(folder_path)
+                self.ftp.cwd(ftp_path)
                 print(f"✅ 成功访问路径: {folder_path}")
                 self.ftp.cwd('/')  # 返回根目录
                 path_accessible = True
@@ -108,7 +122,7 @@ class FolderInfoQuery:
                 path_accessible = False
             
             # 2. 获取目录内容
-            raw_data = self.get_raw_directory_listing(folder_path)
+            raw_data = self.get_raw_directory_listing(ftp_path)
             if not raw_data:
                 print("❌ 无法获取目录内容")
                 return {
