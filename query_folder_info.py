@@ -190,10 +190,10 @@ class FolderInfoQuery:
             
             print(f"\n📄 文件 ({len(files)}个):")
             if files:
-                for i, file in enumerate(files[:10]):  # 显示前10个
+                for i, file in enumerate(files[:100]):  # 显示前10个
                     print(f"   {i+1}. {file['name']} (大小: {file['size_human']}, 权限: {file['permissions']})")
-                if len(files) > 10:
-                    print(f"   ... 还有 {len(files) - 10} 个文件")
+                if len(files) > 100:
+                    print(f"   ... 还有 {len(files) - 100} 个文件")
             else:
                 print("   无文件")
             
