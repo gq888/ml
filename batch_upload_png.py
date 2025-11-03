@@ -435,7 +435,7 @@ class BatchPNGUploader:
 def main():
     """主函数"""
     # 配置路径
-    BASE_LOCAL_PATH = '/Users/qingguo/Downloads/ml/25级研究生/机器学习/慕课作业'
+    BASE_LOCAL_PATH = '/Users/qingguo/Documents/project/ml/25级研究生/机器学习/慕课作业'
     # BASE_REMOTE_PATH = '/25级研究生/机器学习/慕课作业'
     BASE_REMOTE_PATH = '/25级研究生/机器学习/慕课作业'
     
