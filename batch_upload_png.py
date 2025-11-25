@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-批量上传PNG图片到FTP服务器
+批量上传图片到FTP服务器
 严格使用与create_gbk_folder_v2.py相同的编码处理方式
 """
 
@@ -23,7 +23,7 @@ class GBK_FTP(ftplib.FTP):
         self.file = self.sock.makefile('r', encoding='latin-1')
         return result
 
-class BatchPNGUploader:
+class BatchUploader:
     def __init__(self, host='10.132.219.5', port=955, base_local_path=None, base_remote_path=None):
         self.ftp = GBK_FTP()
         self.host = host
@@ -199,24 +199,24 @@ class BatchPNGUploader:
             self.log(f"❌ 本地路径不存在: {self.base_local_path}", 'ERROR')
             return False
         
-        # 收集所有子文件夹和PNG文件
+        # 收集所有子文件夹和文件
         folder_file_map = {}
         
         for subfolder in local_base.iterdir():
             if not subfolder.is_dir():
                 continue
             
-            # 查找PNG文件
-            png_files = list(subfolder.glob('*.png'))
-            if png_files:
+            # 查找文件
+            all_files = list(subfolder.glob('*.*'))
+            if all_files:
                 folder_name = subfolder.name
-                folder_file_map[folder_name] = png_files
-                self.log(f"📁 发现文件夹: {folder_name} ({len(png_files)} 个PNG文件)")
+                folder_file_map[folder_name] = all_files
+                self.log(f"📁 发现文件夹: {folder_name} ({len(all_files)} 个文件)")
         
         self.stats['total_folders'] = len(folder_file_map)
         self.stats['total_files'] = sum(len(files) for files in folder_file_map.values())
         
-        self.log(f"\n📊 本地统计: {self.stats['total_folders']} 个子文件夹, {self.stats['total_files']} 个PNG文件")
+        self.log(f"\n📊 本地统计: {self.stats['total_folders']} 个子文件夹, {self.stats['total_files']} 个文件")
         
         # 查询服务器端状态
         self.log("\n🔍 查询服务器端各子文件夹状态...")
@@ -239,8 +239,6 @@ class BatchPNGUploader:
                     self.log(f"    📊 已有 {analysis['count']} 个文件")
                     for ext, files in analysis['formats'].items():
                         self.log(f"      - {ext}: {len(files)} 个文件")
-                        if ext == '.png':
-                            self.log(f"        ⚠️  发现PNG文件，可能存在重名风险")
                 else:
                     self.log(f"    📭 文件夹为空")
             else:
@@ -264,7 +262,7 @@ class BatchPNGUploader:
         self.log("📤 阶段2：文件上传")
         self.log("="*80)
         
-        for folder_name, png_files in self.folder_file_map.items():
+        for folder_name, all_files in self.folder_file_map.items():
             remote_path = f"{self.base_remote_path}/{folder_name}"
             self.log(f"\n📁 处理文件夹: {folder_name}")
             self.log(f"   远程路径: {remote_path}")
@@ -272,15 +270,15 @@ class BatchPNGUploader:
             # 确保远程目录存在
             if not self.ensure_remote_dir(remote_path):
                 self.log(f"  ⚠️  跳过此文件夹（无法创建/访问目录）", 'WARNING')
-                self.stats['skipped_files'] += len(png_files)
+                self.stats['skipped_files'] += len(all_files)
                 continue
             
             # 上传文件
-            for png_file in png_files:
-                filename = png_file.name
+            for all_file in all_files:
+                filename = all_file.name
                 self.log(f"  📤 上传: {filename}")
                 
-                if self.upload_file(str(png_file), remote_path, filename):
+                if self.upload_file(str(all_file), remote_path, filename):
                     self.stats['uploaded_files'] += 1
                 else:
                     self.stats['failed_files'] += 1
@@ -300,7 +298,7 @@ class BatchPNGUploader:
         
         verification_results = {}
         
-        for folder_name, png_files in self.folder_file_map.items():
+        for folder_name, all_files in self.folder_file_map.items():
             remote_path = f"{self.base_remote_path}/{folder_name}"
             self.log(f"\n🔍 验证文件夹: {folder_name}")
             
@@ -313,7 +311,7 @@ class BatchPNGUploader:
             
             # 检查每个应该上传的文件
             remote_files = {f['name']: f for f in folder_info.get('files', [])}
-            uploaded_file_names = [f.name for f in png_files]
+            uploaded_file_names = [f.name for f in all_files]
             
             found_files = []
             missing_files = []
@@ -435,19 +433,20 @@ class BatchPNGUploader:
 def main():
     """主函数"""
     # 配置路径
-    BASE_LOCAL_PATH = '/Users/qingguo/Documents/project/ml/25级研究生/机器学习/慕课作业'
+    # BASE_LOCAL_PATH = '/Users/qingguo/Documents/project/ml/25级研究生/机器学习/慕课作业'
     # BASE_REMOTE_PATH = '/25级研究生/机器学习/慕课作业'
-    BASE_REMOTE_PATH = '/25级研究生/机器学习/慕课作业'
+    BASE_LOCAL_PATH = '/Users/qingguo/Documents/project/ml/25级研究生/机器学习/实验1'
+    BASE_REMOTE_PATH = '/25级研究生/机器学习/实验1'
     
     print("="*80)
-    print("📦 批量PNG图片上传工具")
+    print("📦 批量上传工具")
     print("="*80)
     print(f"本地路径: {BASE_LOCAL_PATH}")
     print(f"远程路径: {BASE_REMOTE_PATH}")
     print("="*80)
     
     # 创建上传器实例
-    uploader = BatchPNGUploader(
+    uploader = BatchUploader(
         base_local_path=BASE_LOCAL_PATH,
         base_remote_path=BASE_REMOTE_PATH
     )
