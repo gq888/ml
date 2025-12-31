@@ -435,8 +435,8 @@ def main():
     # 配置路径
     # BASE_LOCAL_PATH = '/Users/qingguo/Documents/project/ml/25级研究生/机器学习/慕课作业'
     # BASE_REMOTE_PATH = '/25级研究生/机器学习/慕课作业'
-    BASE_LOCAL_PATH = '/Users/qingguo/Documents/project/ml/25级研究生/机器学习/实验1'
-    BASE_REMOTE_PATH = '/25级研究生/机器学习/实验1'
+    BASE_LOCAL_PATH = '/Users/qingguo/Documents/project/ml/25级研究生/机器学习/期末考核'
+    BASE_REMOTE_PATH = '/25级研究生/机器学习/期末考核'
     
     print("="*80)
     print("📦 批量上传工具")
